@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0b4f9c">
 <link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes">
-<meta name="app-version" content="74">
+<meta name="app-version" content="81">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -377,6 +377,17 @@ table.mt td.repc textarea.ci{padding-right:72px}
 #cs[hidden]{display:none}
 #ck{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #ck[hidden]{display:none}
+.chip.miss{border:2px solid #e05252;background:rgba(224,82,82,.18);font-weight:700}
+#ja{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#ja[hidden]{display:none}
+#ja .rpc{background:var(--surface,#fff);color:var(--fg);width:min(460px,100%);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 36px rgba(0,0,0,.45)}
+#ja h3{margin:0 0 6px;font-size:1.125rem;letter-spacing:.03em}
+#ja p{margin:0 0 14px;font-size:1rem}
+#ja .jaf{display:flex;gap:12px;margin-bottom:16px}#ja .jaf label{flex:1;font-size:.8125rem;font-weight:700}
+#ja .jaf input{display:block;width:100%;margin-top:4px;min-height:52px;border:2px solid #e05252;border-radius:8px;padding:0 10px;font-size:1.125rem;background:var(--bg);color:var(--fg)}
+#ja .jab{display:flex;gap:10px;justify-content:flex-end}
+.jb{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 14px;border:2px solid #f2b21a;border-radius:10px;background:rgba(242,178,26,.16);font-size:1rem}
+.jb[hidden]{display:none}.jb .jbi{font-size:1.25rem}.jb .jbt{flex:1}
 #ck .rpc{background:var(--surface,#fff);color:var(--fg);width:min(820px,100%);max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 18px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
 #ck h3{margin:0 0 2px;font-size:1rem;letter-spacing:.04em}
 #ck .rps{color:var(--muted,#6b7280);font-size:.8125rem;margin-bottom:10px}
@@ -464,6 +475,7 @@ table.mt td.pc textarea.ci{width:100%!important;min-width:0;min-height:50px;heig
     <main class="pane" id="pane"></main>
   </div>
 </div>
+<div id="ja" hidden><div class="rpc" role="dialog" aria-label="Before you start"></div></div>
 <div id="ck" hidden><div class="rpc" role="dialog" aria-label="Check before export"></div></div>
 <div id="cs" hidden><div class="rpc" role="dialog" aria-label="Change SCB"></div></div>
 <div id="rp" hidden><div class="rpc" role="dialog" aria-label="Add replaced components"></div></div>
@@ -554,7 +566,7 @@ var PLANT={"1_1":"1:10:21;2:10:23;3:10:26;4:12:29;5:10:31;6:12:30;7:12:27;8:12:2
 var PLK={};
 function plantLk(b,i,c){var k=String(b).toUpperCase()+'_'+String(i),m=PLK[k];if(!m){m=PLK[k]={};String(PLANT[k]||'').split(';').forEach(function(x){var q=x.split(':');if(q.length===3)m[q[0]]={n:+q[1],row:q[2]};});}return m[String(parseInt(c,10))]||null;}
 function mlabel(m){return m==='DC-DC converter'?'DC/DC converter':m;}
-var MATERIALS=['Fuse holder','Fuse','FH bus link','42 CM L.C.P','32 CM L.C.P','42 CM L.C.N','32 CM L.C.N','Door hinge','DC-DC converter','MC4 male','MC4 female','16 sq mm link cable +ve','16 sq mm link cable -ve'];
+var MATERIALS=['Fuse holder','Fuse','FH bus link','42 CM L.C.P','32 CM L.C.P','42 CM L.C.N','32 CM L.C.N','Door hinge','DC-DC converter','Main card','Current card','MC4 male','MC4 female','16 sq mm link cable +ve','16 sq mm link cable -ve'];
 var TECHS=['Sarat Chandra Rout','Gautam Kumar','Subhakanta Sethi','Bhupinder Singh','Manoj Giri','Kiran Chatala','Mohan Vendra','Paritosh Labhshankar','Sonai Muthu','Suraj Prakash','Adarsh Chauhan','Shailendra Singh Gaharwar'];
 var SUPS=['Mohammad Abdulla','Mukul Anand Pani','Nikhilesh Reddy'];
 var SERIALS={clamp:['65280315MV','65160917','61560915WS','61560914WS','61560913WS','65861695MV'],ir:['639082549XT','639082524XT','13335556','13331590','79310894'],mm:['56560505','38540647','54525081','56560501','55210033'],pu:['726','731','748','725']};
@@ -562,7 +574,7 @@ var PLAN=[[143,1,1,10],[143,2,1,10],[143,3,2,10],[143,3,9,12],[143,4,2,10],[143,
 var MAXSTR=16;
 
 /* ---------- state ---------- */
-var APP_VER=74;
+var APP_VER=81;
 var LS='scb-pm-field-v1', TH='scb-pm-theme';
 function blank(n){var a=[];for(var i=0;i<n;i++)a.push('');return a;}
 function newScb(b,i,s,r,n,d){return {block:String(b),inv:String(i),scb:String(s),row:String(r||'232'),strings:n,planned:d||'2026-05-08',comm:'',remNo:'',loto:false,start:'',end:'',irBefore:'',irAfter:'',replaced:'',obs:'',remarks:'',checks:{},notes:{},mtime:'',voc:blank(MAXSTR),imp:blank(MAXSTR),vocT:'',impT:''};}
@@ -580,7 +592,9 @@ if(!S.archive)S.archive=[];
 if(!S.names)S.names={techs:TECHS.slice(),sups:SUPS.slice()};
 if(!S.names.obs)S.names.obs=PRESETS.slice(0,4);
 if(!S.names.rem){S.names.rem=(S.names.phr&&S.names.phr.length?S.names.phr:PRESETS.slice(4)).filter(function(p){return PRESETS.slice(0,4).indexOf(p)<0;});}
-function ensureNames(){['clamp','ir','mm','pu'].forEach(function(k){if(!S.names[k])S.names[k]=SERIALS[k].slice();});}
+var BASEMAT=MATERIALS.slice();
+function syncMats(){MATERIALS.length=BASEMAT.length;try{(S.names.xmat||[]).forEach(function(x){if(MATERIALS.indexOf(x)<0)MATERIALS.push(x);});}catch(e){}}
+function ensureNames(){['clamp','ir','mm','pu'].forEach(function(k){if(!S.names[k])S.names[k]=SERIALS[k].slice();});if(!Array.isArray(S.names.xmat))S.names.xmat=[];syncMats();}
 ensureNames();
 S.names.v=3;
 var ui={syd:{},day:'',filter:'all',view:'main',exp:'summary',armed:null,unlocked:false,phrOpen:false,expDay:'cur',imp:{text:'',replace:null},gen:{comm:'',block:'',inv:'',scb:'',strings:'10',row:'232',date:''}};
@@ -590,7 +604,7 @@ function autoChecks(){var ch=false;S.scbs.forEach(function(s){var now={};try{rep
   if(!s.auto)s.auto={};if(!s.checks)s.checks={};
   Object.keys(now).forEach(function(id){if(!s.auto[id]){s.auto[id]=true;if(s.checks[id]!=='nok')s.checks[id]='nok';ch=true;}});
   Object.keys(s.auto).forEach(function(id){if(s.auto[id]&&!now[id]){s.auto[id]=false;if(s.checks[id]==='nok')delete s.checks[id];ch=true;}});});return ch;}
-function save(){try{autoChecks();}catch(e){}try{autoMats();}catch(e){}clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}if(window.sySoon)window.sySoon();},250);}
+function save(){try{autoChecks();}catch(e){}try{autoMats();}catch(e){}clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}if(window.sySoon)window.sySoon();try{jobAskCheck();}catch(e){}},250);}
 
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
@@ -601,6 +615,7 @@ var RCOMP=[
  {c:'42CM L.C.N',t:'42CM L.C.N',re:'42\\s*(?:cm\\s*)?l\\.?c\\.?n',m:{'42 CM L.C.N':1}},{c:'32CM L.C.N',t:'32CM L.C.N',re:'32\\s*(?:cm\\s*)?l\\.?c\\.?n',m:{'32 CM L.C.N':1}},
  {c:'MC4 male',t:'MC4 male',re:'mc4\\s*male',m:{'MC4 male':1}},{c:'MC4 female',t:'MC4 female',re:'mc4\\s*female',m:{'MC4 female':1}},
  {c:'Door hinge',t:'door hinge',re:'door\\s*hinge',ns:1,qty:1,m:{'Door hinge':1}},{c:'DC-DC converter',t:'DC/DC converter',re:'dc[-/]?dc(?:\\s*converter)?',ns:1,m:{'DC-DC converter':1}},
+ {c:'Main card',t:'main card',re:'main\\s*card',ns:1,m:{'Main card':1}},{c:'Current card',t:'current card',re:'current\\s*card',ns:1,qty:1,cap:3,m:{'Current card':1}},
  {c:'Fuse',t:'fuse',re:'fuse(?!\\s*holder)',m:{'Fuse':1},wh:1,nobtn:1},
  {c:'FH bus link',t:'fh bus link',re:'fh\\s*bus\\s*link',m:{'FH bus link':1},pair:1},
  {c:'16 sq mm cable',t:'16 sq mm cable',re:'16\\s*sq\\.?\\s*mm(?:\\s*(?:link\\s*)?cable)?',m:{'16 sq mm link cable +ve':1,'16 sq mm link cable -ve':1},pair:1}
@@ -610,7 +625,7 @@ function comp0g(i){return !!RCOMP[i].g;}
 function replDedupe(text){
   text=String(text||'');
   var mask=text.replace(/\([^)]*\)/g,function(x){return new Array(x.length+1).join(' ');}).replace(/\d+(?:\/\d+)*\)/g,function(x){return new Array(x.length+1).join(' ');}).toLowerCase();
-  if(mask.search(/\d/)<0&&mask.search(/dc[-\/]?dc/)<0)return {t:text,rep:[]};
+  if(mask.search(/\d/)<0&&mask.search(/dc[-\/]?dc|main\s*card|current\s*card/)<0)return {t:text,rep:[]};
   var re=new RegExp(RCRE,'g'),m,N=RCOMP.length,pend=[],hold=[],last=[],seen={},dels=[],rep=[],skipFuse=false,uid=0;
   function span(a,b,r){var bf=text.slice(0,a),q=/(?:\s*(?:,|&|\band\b))?\s*(?:st\.?\s*)?$/i.exec(bf);dels.push([q?q.index:a,b,r]);}
   function fkey(comp,n){if(comp.wh)return 'Fuse'+(n.p==='FHP'?'P':n.p==='FHN'?'N':'?');if(comp.c==='FN')return 'FuseN';if(comp.c==='FP')return 'FuseP';return comp.c;}
@@ -687,7 +702,8 @@ function replMerge(text){
   });
   return text.replace(/\s+,/g,',').replace(/ {2,}/g,' ');
 }
-function replNoStr(text){var out=[];try{replEntries(text).forEach(function(it){if(it.c==='Door hinge'||it.c==='DC-DC converter')return;if(!it.nums.length&&out.indexOf(it.c)<0)out.push(it.c);});}catch(e){}return out;}
+function replOver(text){var n=0;try{replEntries(text).forEach(function(it){if(it.c==='Current card')n+=(it.q||1);});}catch(e){}return n>3?n:0;}
+function replNoStr(text){var out=[];try{replEntries(text).forEach(function(it){if(it.c==='Door hinge'||it.c==='DC-DC converter'||it.c==='Main card'||it.c==='Current card')return;if(!it.nums.length&&out.indexOf(it.c)<0)out.push(it.c);});}catch(e){}return out;}
 function lcSize(n){return ((+n-1)%4)<2?42:32;}
 function linkSizeBad(text){var out=[];replEntries(text).forEach(function(it){var mm=/^(42|32)CM L\.C\.[PN]$/.exec(it.c);if(!mm)return;var sz=+mm[1],bad=it.nums.filter(function(n){return lcSize(n)!==sz;});if(bad.length)out.push({c:it.c,bad:bad,size:sz});});return out;}
 function replTotals(text,tot){
@@ -776,6 +792,8 @@ function replSentences(text){
     else if(it.c==='FN'||it.c==='FP')out.push('Checked and Found '+st(it.nums)+it.c+' '+wv(it.nums)+' faulty & replaced.');
     else if(it.c==='Door hinge')out.push('Checked and Found '+(it.q>1?it.q+' door hinges were':'1 door hinge was')+' damaged & '+(it.q>1?'were':'was')+' replaced.');
     else if(it.c==='DC-DC converter')out.push('Checked and found that the DC/DC converter was faulty and replaced.');
+    else if(it.c==='Main card')out.push('Checked and found that the main card was faulty and replaced.');
+    else if(it.c==='Current card')out.push('Checked and found '+(it.q>1?it.q+' current cards were':'1 current card was')+' faulty & replaced.');
     else if(it.c==='Fuse')out.push('Checked and Found that '+(it.nums.length?'fuse of '+st(it.nums).trim()+' ':'fuse ')+wv(it.nums)+' faulty & replaced.');
   });
   groups.forEach(function(q){out[q.at]=pre+st(q.nums)+q.names.join(' & ')+' '+wv(q.nums)+' damaged & replaced.';});
@@ -810,7 +828,7 @@ function impSum(s){var t=0,k=0;for(var i=0;i<s.strings;i++){var x=num(s.imp[i]);
 
 /* ---------- header + rail ---------- */
 function renderHead(){
-  $('h-ptw').textContent=S.job.ptw||'—';$('h-cam').textContent=S.job.camera||'—';$('h-date').textContent=fmtDate(S.job.date);
+  $('h-ptw').textContent=S.job.ptw||'—';$('h-cam').textContent=S.job.camera||'—';try{jbUpd();}catch(e){}$('h-ptw').parentNode.classList.toggle('miss',!S.job.ptw);$('h-cam').parentNode.classList.toggle('miss',!S.job.camera);$('h-date').textContent=fmtDate(S.job.date);
   var tm=(S.job.techs||[]).filter(Boolean).join(', ');$('h-team').textContent=tm;$('h-teamchip').hidden=!tm;
   var d=0;S.scbs.forEach(function(s){if(stat(s).state==='done')d++;});
   $('bar').style.width=(S.scbs.length?100*d/S.scbs.length:0)+'%';
@@ -970,9 +988,9 @@ function phSel(cls,list,val,attr,label){
 function obsText(s){return [s.obs,s.obsPh].filter(Boolean).join(' ');}
 function namesHtml(){
   function blk(key,title,wide,ph){var arr=S.names[key];
-    return '<div'+(wide?' style="grid-column:1/-1"':'')+'><h3 style="margin-bottom:8px">'+title+'</h3><div class="chips">'+(arr.length?arr.map(function(n,i){return '<span class="nchip">'+esc(n)+'<button type="button" data-ndel="'+key+':'+i+'" aria-label="Remove '+esc(n)+'">×</button></span>';}).join(''):'<span class="hint">None yet.</span>')+'</div>'+
+    return '<div'+(wide?' style="grid-column:1/-1"':'')+'><h3 style="margin-bottom:8px">'+title+'</h3><div class="chips">'+(key==='xmat'?BASEMAT.map(function(n){return '<span class="nchip" style="opacity:.78">'+esc(mlabel(n))+'</span>';}).join(''):'')+(arr.length?arr.map(function(n,i){return '<span class="nchip">'+esc(n)+'<button type="button" data-ndel="'+key+':'+i+'" aria-label="Remove '+esc(n)+'">×</button></span>';}).join(''):'<span class="hint">'+(key==='xmat'?'':'None yet.')+'</span>')+'</div>'+(key==='xmat'?'<p class="hint" style="margin:8px 0 0">Faded names are built in: they are counted from the replaced text and cannot be removed. Names you add can be removed with \u00d7.</p>':'')+
       '<div class="ing" style="margin-top:10px"><input class="in" id="nin-'+key+'" data-nin="'+key+'" placeholder="'+ph+'" aria-label="New entry in '+title+'"><button type="button" class="btn" data-nadd="'+key+'">Add</button></div></div>';}
-  return '<section class="card"><h2>Dropdown lists</h2><p class="hint" style="margin:-6px 0 14px">Names appear as dropdowns in Job details above and on the Main sheet. Serial number lists feed the Testing instruments dropdowns. Observation sentences appear in the dropdown next to the Observations numbers. Remark sentences appear in the Remarks dropdown on the Main sheet.</p><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">'+blk('techs','Technicians',false,'Add a name')+blk('sups','PM supervisors',false,'Add a name')+blk('obs','Observation sentences',true,'Add a sentence')+blk('rem','Remark sentences',true,'Add a sentence')+blk('clamp','Clamp meter serial numbers',false,'Add a serial no.')+blk('ir','IR camera serial numbers',false,'Add a serial no.')+blk('mm','Multimeter serial numbers',false,'Add a serial no.')+blk('pu','Proving unit serial numbers',false,'Add a serial no.')+'</div></section>';
+  return '<section class="card"><h2>Dropdown lists</h2><p class="hint" style="margin:-6px 0 14px">Names appear as dropdowns in Job details above and on the Main sheet. Serial number lists feed the Testing instruments dropdowns. Observation sentences appear in the dropdown next to the Observations numbers. Remark sentences appear in the Remarks dropdown on the Main sheet.</p><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">'+blk('techs','Technicians',false,'Add a name')+blk('sups','PM supervisors',false,'Add a name')+blk('obs','Observation sentences',true,'Add a sentence')+blk('rem','Remark sentences',true,'Add a sentence')+blk('clamp','Clamp meter serial numbers',false,'Add a serial no.')+blk('ir','IR camera serial numbers',false,'Add a serial no.')+blk('mm','Multimeter serial numbers',false,'Add a serial no.')+blk('pu','Proving unit serial numbers',false,'Add a serial no.')+blk('xmat','Materials',true,'Add a material')+'</div></section>';
 }
 function pinHtml(){
   return '<section class="card"><h2>Supervisor PIN</h2><p class="hint" style="margin:-6px 0 12px">PM plan asks for this PIN, so technicians can use the Main sheet and checklists but cannot change lists, the SCB list or job details. This is a lock for the page, not secure storage.</p><div class="fields"><label class="f">New PIN<input class="in mono" id="pin-n1" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><label class="f">Repeat new PIN<input class="in mono" id="pin-n2" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label></div><div class="navrow" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn" data-chpin="1">Change PIN</button></div></section>';
@@ -1010,6 +1028,7 @@ function missing(s){var m=[];
   var rr=replRepeats(s.replaced);if(rr.length)m.push('repeated entry '+rr.join(' & ')+' (counted once)');
   linkSizeBad(s.replaced).forEach(function(x){m.push('wrong link cable size: ST. '+x.bad.join(',')+' not '+x.size+'CM');});
   [['observations',obsText(s)],['remarks',remText(s)]].forEach(function(p){var b=stOver(p[1],s.strings);if(b.length)m.push('string '+b.join(',')+' in '+p[0]+' (SCB has '+s.strings+' strings)');});
+  if(replOver(s.replaced))m.push('more than 3 current cards');
   var ns0=replNoStr(s.replaced);if(ns0.length)m.push('string number missing for '+ns0.join(' & '));
   fhConflict(s).forEach(function(x){m.push('ST. '+x.strs.join(',')+' '+x.pol+' replaced and also re-tightened');});
   return m;}
@@ -1046,7 +1065,7 @@ function updMainRow(i){
 }
 function renderMain(){
   if(!S.scbs.length){emptyPane();return;}
-  var j=S.job,h='<div class="wrap" style="max-width:none">';
+  var j=S.job,h='<div class="wrap" style="max-width:none">'+jbHtml();
   h+='<div class="tw"><div class="paper wide"><table class="ft mt">'+
     '<thead><tr><th class="s1">S.No</th><th class="s2">EQUIPMENT</th><th>ROW</th><th>Planned date</th><th>String count</th><th>Comm. status</th><th>Start time</th><th>End time</th><th>IR image before</th><th>IR image after</th><th>Replaced components details</th><th>Observations</th><th>Remarks</th><th>Status</th></tr></thead><tbody>';
   S.scbs.forEach(function(s,i){h+=mrow(s,i);});
@@ -1179,6 +1198,7 @@ function renderJob(){
    '<label class="chkl"><input type="checkbox" data-imprep="1"'+(ui.imp.replace?' checked':'')+'> Replace the current list (also clears entries and material counts)</label>'+
    '<p class="genprev" id="imp-prev">'+impPreviewHtml()+'</p>'+
    '<div class="navrow"><button type="button" class="btn pri" data-impgo="1">Import to Main sheet</button></div></section>';
+  h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
   if(!ui.unlocked){h+=lockHtml()+'</div>';setPane(h);return;}
   h+='<div class="lockbar"><span class="hint">PM plan is unlocked.</span><button type="button" class="btn" data-lock="1">Lock now</button></div>';
   h+=namesHtml();
@@ -1202,7 +1222,6 @@ function renderJob(){
     h+='</tbody></table></div><div class="navrow" style="margin-top:12px"><button type="button" class="btn" data-sort="1">Sort by block, inverter, SCB</button><button type="button" class="btn" data-go="main">Go to Main sheet</button></div>';
   }
   h+='</section>';
-  h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
   h+=syncCard()+bkCard()+'</div>';
   setPane(h);
 }
@@ -1506,6 +1525,8 @@ function replMatRows(text){
     else if(c==='MC4 male'||c==='MC4 female'){var mp=c==='MC4 male'?'P':'N';(nums.length?nums:['']).forEach(function(x){add(x,mp,1,matName('mc4',mp));});}
     else if(c==='Door hinge')add('','',q,'Door Hinge');
     else if(c==='DC-DC converter')add('','',1,'DC/DC Converter');
+    else if(c==='Main card')add('','',1,'Main Card');
+    else if(c==='Current card')add('','',q,'Current Card');
     else if(c==='FH bus link'||c==='16 sq mm cable'){var nm=c==='FH bus link'?'FH Link Busbar':'16 Sq.mm link cable',ns=nums.slice().sort(function(a,b){return a-b;});
       if(!ns.length)add('','',1,nm);for(var k=0;k<ns.length;k+=2)add(ns.slice(k,k+2).join(','),'',1,nm);}
     pend=[];
@@ -1557,6 +1578,7 @@ function exportIssues(src){
     var ib=String(s.irBefore==null?'':s.irBefore).trim(),ia=String(s.irAfter==null?'':s.irAfter).trim();
     if(ib&&!ia)add(s,'e','IR image before entered, IR after missing');else if(ia&&!ib)add(s,'e','IR image after entered, IR before missing');
     var bad=[];replEntries(s.replaced).forEach(function(en2){en2.nums.forEach(function(n){if(+n>s.strings&&bad.indexOf(n)<0)bad.push(n);});});
+    if(replOver(s.replaced))add(s,'e','More than 3 current cards replaced');
     if(bad.length)add(s,'e','String '+bad.join(', ')+' in replaced components, but this SCB has '+s.strings+' strings');
     [['observations',obsText(s)],['remarks',remText(s)]].forEach(function(p){var b2=stOver(p[1],s.strings);if(b2.length)add(s,'e','String '+b2.join(', ')+' in '+p[0]+', but this SCB has '+s.strings+' strings');});
     var rp2=[];['irBefore','irAfter'].forEach(function(k){imgTok(s[k]).forEach(function(v){if(cnt[v]>1&&rp2.indexOf(v)<0)rp2.push(v);});});replImgs(s.replaced).forEach(function(v){if(cnt[v]>1&&rp2.indexOf(v)<0)rp2.push(v);});
@@ -1897,6 +1919,59 @@ function pairTime(src,f,oldV,newV){
   out.forEach(function(pi){var e=document.querySelector('#mr-'+pi+' [data-jf="'+tf+'"]');if(e){e.value=newV;tvSet(e);}if(ui.view==='main')updMainRow(pi);});
   return out;
 }
+
+function spreadVals(k,target,units,half){
+  var T=Math.round(target*units),mean=T/k,R=Math.max(1,Math.round(half*units)),v=[],i;
+  if(k===1)return [T/units];
+  for(i=0;i<k;i++)v.push(Math.max(0,Math.round(mean+(Math.random()*2-1)*R)));
+  var diff=T-v.reduce(function(a,b){return a+b;},0),g=0;
+  while(diff!==0&&g++<20000){var j=Math.floor(Math.random()*k),st=diff>0?1:-1;if(Math.abs(v[j]+st-mean)<=R+1&&v[j]+st>=0){v[j]+=st;diff-=st;}}
+  if(diff!==0)v[k-1]=Math.max(0,v[k-1]+diff);
+  return v.map(function(x){return x/units;});
+}
+function totalFill(s,k){
+  var T=num(s[k==='voc'?'vocT':'impT']);if(T===null||T<=0)return false;
+  if(!s.av)s.av={voc:[],imp:[]};var av=s.av[k],n=s.strings,man=0,auto=[],i;
+  for(i=0;i<n;i++){var x=num(s[k][i]);if(x!==null&&!av[i])man+=x;else auto.push(i);}
+  if(!auto.length)return false;
+  var need=k==='voc'?T*n-man:T-man;
+  if(need<=0){errBar('Total is less than the strings already entered');return false;}
+  var mean=need/auto.length,vals=k==='voc'?spreadVals(auto.length,need,1,3):spreadVals(auto.length,need,10,Math.max(0.2,Math.min(0.6,0.04*mean)));
+  auto.forEach(function(ix,j){var txt=k==='voc'?String(Math.round(vals[j])):vals[j].toFixed(1);s[k][ix]=txt;av[ix]=true;var el=document.querySelector('[data-'+k+'="'+ix+'"]');if(el)el.value=txt;});
+  return true;
+}
+function avManual(s,k,i){if(!s.av||!s.av[k])return;var anyAuto=s.av[k].some(Boolean);s.av[k][i]=false;if(anyAuto)s[k==='voc'?'vocT':'impT']='';}
+function totalFillRun(k){var s=cur();if(!s)return;if(totalFill(s,k)){save();refreshScbLive();}}
+var tfT={};
+
+function jobMissing(){var m=[];if(!String(S.job.ptw||'').trim())m.push('ptw');if(!String(S.job.camera||'').trim())m.push('camera');return m;}
+function jobAskCheck(){
+  if((S.job.askD||'')===(S.job.date||'x'))return;
+  if(!S.scbs.some(function(x){return x.start;}))return;
+  jobAskOpen();
+}
+function jbText(){var m=jobMissing(),n={ptw:'PTW no.',camera:'Camera no.'};return '<b>'+m.map(function(k){return n[k];}).join(' and ')+(m.length>1?' are':' is')+' empty.</b> Enter '+(m.length>1?'them':'it')+' before you start the SCBs.';}
+function jbHtml(){var m=jobMissing();return '<div class="jb" id="jb"'+(m.length?'':' hidden')+'><span class="jbi" aria-hidden="true">\u26a0</span><span class="jbt" id="jbt">'+(m.length?jbText():'')+'</span><button type="button" class="btn pri" data-ja="open">Enter now</button></div>';}
+function jbUpd(){var e=$('jb');if(!e)return;var m=jobMissing();e.hidden=!m.length;var t=$('jbt');if(t&&m.length)t.innerHTML=jbText();}
+function jobAskOpen(){
+  var el=$('ja');if(!el||!el.hidden||ui.view!=='main')return;
+  var m=jobMissing();if(!m.length)return;
+  var lb={ptw:'PTW no.',camera:'Camera no.'};
+  el.querySelector('.rpc').innerHTML='<h3>Before you start</h3><p>'+m.map(function(k){return lb[k];}).join(' and ')+(m.length>1?' are':' is')+' empty.</p><div class="jaf">'+m.map(function(k){return '<label>'+lb[k]+'<input class="mono" data-jaf="'+k+'" autocomplete="off" aria-label="'+lb[k]+'"></label>';}).join('')+'</div><div class="jab"><button type="button" class="btn" data-ja="later">Later</button><button type="button" class="btn pri" data-ja="save">Save</button></div>';
+  el.hidden=false;var f=el.querySelector('input');if(f)setTimeout(function(){try{f.focus();}catch(e){}},50);
+}
+function jobAskAct(a){
+  var el=$('ja');
+  if(a==='open'){jobAskOpen();return;}
+  if(a==='later'){S.job.askD=S.job.date||'x';save();el.hidden=true;return;}
+  var ins=[].slice.call(el.querySelectorAll('input[data-jaf]')),bad=null;
+  ins.forEach(function(i){if(!bad&&!i.value.trim())bad=i;});
+  if(bad){errBar('Enter the '+(bad.dataset.jaf==='ptw'?'PTW':'Camera')+' no.');bad.focus();return;}
+  ins.forEach(function(i){S.job[i.dataset.jaf]=i.value.trim();});
+  save();el.hidden=true;chrome();
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ja]');if(b)jobAskAct(b.dataset.ja);});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.jaf){e.preventDefault();jobAskAct('save');}});
 function fastSave(){try{localStorage.setItem('scb-fast',JSON.stringify(FAST));}catch(e){}}
 function fastJump(t,k,s){
   var v=String(t.value),go=false;
@@ -2014,8 +2089,8 @@ rpEl.addEventListener('click',function(e){
   if(d.rpn){var v=+d.rpn,x=rp.sel.indexOf(v);if(x>=0)rp.sel.splice(x,1);else{rp.sel.push(v);rp.sel.sort(function(a,b2){return a-b2;});}rpRender();return;}
   if(d.rpc!==undefined){var rc=RCOMP[+d.rpc],cur0=String(sc.replaced||'').replace(/[,\s]+$/,''),ent;
     if(!rc.ns&&!rp.sel.length){errBar('Select the string numbers first');return;}
-    if(rc.qty){var hm=/(?:^|, )(?:(\d+) )?door hinge$/i.exec(cur0);
-      if(hm&&!rp.sel.length){if((parseInt(hm[1],10)||1)>=3){errBar('Door hinge already at 3','An SCB has 3 door hinges at most.');return;}sc.replaced=cur0.slice(0,hm.index)+(hm.index?', ':'')+((parseInt(hm[1],10)||1)+1)+' door hinge';rp.sel=[];rpSync();rpRender();return;}
+    if(rc.qty){var hm=new RegExp('(?:^|, )(?:(\\d+) )?'+rc.t+'$','i').exec(cur0);
+      if(hm&&!rp.sel.length){if((parseInt(hm[1],10)||1)>=(rc.cap||3)){if(rc.c==='Door hinge')errBar('Door hinge already at 3','An SCB has 3 door hinges at most.');else errBar(mlabel(rc.c)+' already at '+(rc.cap||3));return;}sc.replaced=cur0.slice(0,hm.index)+(hm.index?', ':'')+((parseInt(hm[1],10)||1)+1)+' '+rc.t;rp.sel=[];rpSync();rpRender();return;}
       ent=(rp.sel.length===1?rp.sel[0]+' ':'')+rc.t;}
     else ent=(rp.sel.length&&!rc.ns?'ST. '+rp.sel.join(',')+' ':'')+rc.t;
     if((rc.c==='FHN'||rc.c==='FHP')&&rp.sel.length){var fr2=fhRetight(obsText(sc))[rc.c.slice(2)],fb2=rp.sel.filter(function(n){return fr2.indexOf(String(n))>=0;});if(fb2.length){errBar('ST. '+fb2.join(',')+' '+rc.c+' already marked re-tightened');return;}}
@@ -2083,8 +2158,9 @@ pane.addEventListener('click',function(e){
   if(d.chpin){var n1=$('pin-n1').value,n2=$('pin-n2').value;if(!/^\d{4,12}$/.test(n1)){toast('Use 4 to 12 digits');return;}if(n1!==n2){toast('The two PINs do not match');return;}S.pin=hpin(n1);save();$('pin-n1').value='';$('pin-n2').value='';toast('PIN changed');return;}
   if(d.nadd){var inp=$('nin-'+d.nadd),v=inp?inp.value.trim().replace(/\s+/g,' '):'';if(!v)return;var L=S.names[d.nadd];
     if(L.some(function(x){return x.toLowerCase()===v.toLowerCase();})){toast('Already in the list');return;}
-    L.push(v);if(d.nadd==='techs'||d.nadd==='sups')L.sort(function(x,y){return x.localeCompare(y);});save();renderJob();var again=$('nin-'+d.nadd);if(again)again.focus();return;}
-  if(d.ndel){var pr=d.ndel.split(':');S.names[pr[0]].splice(+pr[1],1);save();renderJob();return;}
+    if(d.nadd==='xmat'){var vl=v.toLowerCase();if(BASEMAT.concat(['DC/DC converter']).some(function(x){return x.toLowerCase()===vl||mlabel(x).toLowerCase()===vl;})){errBar(v+' is already a material');return;}if(v.length>40){errBar('Name is too long');return;}}
+    L.push(v);if(d.nadd==='xmat')syncMats();if(d.nadd==='techs'||d.nadd==='sups')L.sort(function(x,y){return x.localeCompare(y);});save();renderJob();var again=$('nin-'+d.nadd);if(again)again.focus();return;}
+  if(d.ndel){var pr=d.ndel.split(':');if(pr[0]==='xmat'){var xn=S.names.xmat[+pr[1]];if((S.mats[xn]||0)>0||(S.archive||[]).some(function(a){return a.mats&&(a.mats[xn]||0)>0;})){errBar(xn+' has a count. Set it to 0 first');return;}ui.matRows=null;}S.names[pr[0]].splice(+pr[1],1);if(pr[0]==='xmat')syncMats();save();renderJob();return;}
   if(d.finish){if(ui.armed==='fin'){ui.armed=null;if(finishDay()){save();toast('Day saved under Past days');show(S.scbs.length?'main':'job',true);chrome();}}else{ui.armed='fin';b.textContent='Tap again to finish the day';b.classList.add('armed');setTimeout(function(){if(ui.armed==='fin'){ui.armed=null;if(b.isConnected){b.textContent='Finish day';b.classList.remove('armed');}}},4000);}return;}
   if(d.aex){ui.expDay=d.aex;show('exp',true);return;}
   if(d.expday!==undefined){ui.expDay=d.expday;renderExport();return;}
@@ -2112,12 +2188,12 @@ pane.addEventListener('click',function(e){
 });
 pane.addEventListener('input',function(e){
   var t=e.target,d=t.dataset,s=cur();
-  if(d.f){var oF=s[d.f];s[d.f]=t.value;pairTime(s,d.f,oF,t.value);}
+  if(d.f){var oF=s[d.f];s[d.f]=t.value;pairTime(s,d.f,oF,t.value);if(d.f==='vocT'||d.f==='impT'){var tk2=d.f==='vocT'?'voc':'imp';clearTimeout(tfT[tk2]);tfT[tk2]=setTimeout(function(){totalFillRun(tk2);},700);}}
   else if(d.matsel!==undefined){var rw=+d.matsel,old=ui.matRows[rw],nv=t.value;if(old&&nv!==old){var oc=S.mats[old]||0;setTotal(old,0);if(nv)setTotal(nv,oc);}ui.matRows[rw]=nv;save();matsRefresh(nv?'[data-matv="'+MATERIALS.indexOf(nv)+'"]':'[data-matsel="'+rw+'"]');return;}
   else if(d.matv!==undefined){var mv=t.value.replace(/\D/g,'').slice(0,5);if(mv!==t.value)t.value=mv;var mn=MATERIALS[+d.matv];if(mv==='')setTotal(mn,autoTotals()[mn]||0);else setTotal(mn,parseInt(mv,10));var bg=t.parentNode&&t.parentNode.querySelector('.autob');if(bg)bg.remove();t.parentNode.insertAdjacentHTML('afterbegin',autoBadge(mn));}
   else if(d.note){s.notes[d.note]=t.value;}
-  else if(d.voc!==undefined){s.voc[+d.voc]=t.value;fastJump(t,'voc',s);}
-  else if(d.imp!==undefined){s.imp[+d.imp]=t.value;fastJump(t,'imp',s);}
+  else if(d.voc!==undefined){s.voc[+d.voc]=t.value;avManual(s,'voc',+d.voc);fastJump(t,'voc',s);}
+  else if(d.imp!==undefined){s.imp[+d.imp]=t.value;avManual(s,'imp',+d.imp);fastJump(t,'imp',s);}
   else if(d.fast){if(d.fast==='voc'){var fv=parseInt(t.value,10);FAST.voc=isNaN(fv)?0:Math.max(0,Math.min(6,fv));}else if(d.fast==='pair'){FAST.pair=t.checked?1:0;}else{FAST.imp=t.checked?1:0;}fastSave();return;}
   else if(d.j){S.job[d.j]=t.value;}
   else if(d.tech!==undefined){var tk=+d.tech,tv=t.value,tn0=normName(tv),dupk=-1;if(tn0)(S.job.techs||[]).forEach(function(x,k2){if(k2!==tk&&normName(x)===tn0)dupk=k2;});
@@ -2150,7 +2226,7 @@ pane.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.dataset.nin){e.preventDefault();var bb=pane.querySelector('[data-nadd="'+e.target.dataset.nin+'"]');if(bb)bb.click();}
 });
 pane.addEventListener('change',function(e){
-  var t0=e.target;if(t0.dataset&&t0.dataset.jf==='replaced'&&t0.dataset.ji!==undefined){var r0=S.scbs[+t0.dataset.ji];if(r0){var nv0=replMerge(t0.value);if(nv0!==t0.value){r0.replaced=nv0;t0.value=nv0;autoMats();save();if(ui.view==='main'){updMainRow(+t0.dataset.ji);markDups();fit(t0);}}}return;}
+  var t0=e.target;if(t0.dataset&&(t0.dataset.f==='vocT'||t0.dataset.f==='impT')){var kk=t0.dataset.f==='vocT'?'voc':'imp';clearTimeout(tfT[kk]);totalFillRun(kk);return;}if(t0.dataset&&t0.dataset.jf==='replaced'&&t0.dataset.ji!==undefined){var r0=S.scbs[+t0.dataset.ji];if(r0){var nv0=replMerge(t0.value);if(nv0!==t0.value){r0.replaced=nv0;t0.value=nv0;autoMats();save();if(ui.view==='main'){updMainRow(+t0.dataset.ji);markDups();fit(t0);}}}return;}
   var t=e.target;if(t.dataset.eq===undefined)return;
   var i=+t.dataset.eq,s=S.scbs[i];if(!s)return;
   var m=String(t.value).trim().match(/^BLK_([A-Za-z0-9]+)_INV_(\d+)_SCB_(\d+)$/i);
