@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0b4f9c">
 <link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes">
-<meta name="app-version" content="81">
+<meta name="app-version" content="84">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -574,7 +574,7 @@ var PLAN=[[143,1,1,10],[143,2,1,10],[143,3,2,10],[143,3,9,12],[143,4,2,10],[143,
 var MAXSTR=16;
 
 /* ---------- state ---------- */
-var APP_VER=81;
+var APP_VER=84;
 var LS='scb-pm-field-v1', TH='scb-pm-theme';
 function blank(n){var a=[];for(var i=0;i<n;i++)a.push('');return a;}
 function newScb(b,i,s,r,n,d){return {block:String(b),inv:String(i),scb:String(s),row:String(r||'232'),strings:n,planned:d||'2026-05-08',comm:'',remNo:'',loto:false,start:'',end:'',irBefore:'',irAfter:'',replaced:'',obs:'',remarks:'',checks:{},notes:{},mtime:'',voc:blank(MAXSTR),imp:blank(MAXSTR),vocT:'',impT:''};}
@@ -1195,7 +1195,7 @@ function renderJob(){
   if(ui.imp.replace===null)ui.imp.replace=!S.scbs.some(function(s){return stat(s).state!=='new';});
   h+='<section class="card"><h2>Paste the day\'s list</h2><p class="hint" style="margin:-6px 0 12px">Copy the rows from Excel and paste them below. Columns: EQUIPMENT, Row, Planned date, String count, Comm. status. Every line creates a location on the Main sheet and its own checklist.</p>'+
    '<textarea class="in out" id="imp-text" data-impt="1" rows="8" style="min-height:170px" placeholder="BLK_120A_INV_1_SCB_3&#9;212&#9;23-Oct-2026&#9;12&#9;OK" aria-label="Pasted SCB list">'+esc(ui.imp.text)+'</textarea>'+
-   '<label class="chkl"><input type="checkbox" data-imprep="1"'+(ui.imp.replace?' checked':'')+'> Replace the current list (also clears entries and material counts)</label>'+
+   '<label class="chkl"><input type="checkbox" data-imprep="1"'+(ui.imp.replace?' checked':'')+'> Replace the current list (also clears entries, material counts, PTW no., camera no., supervisor and technician names)</label>'+
    '<p class="genprev" id="imp-prev">'+impPreviewHtml()+'</p>'+
    '<div class="navrow"><button type="button" class="btn pri" data-impgo="1">Import to Main sheet</button></div></section>';
   h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
@@ -2173,7 +2173,7 @@ pane.addEventListener('click',function(e){
   if(d.impgo){var ri=parseImport(ui.imp.text,ui.imp.replace);if(!ri.items.length){toast('No SCB lines found');return;}
     if(ui.imp.replace){S.scbs=[];S.sel=0;var m0={};MATERIALS.forEach(function(x){m0[x]=0;});S.mats=m0;ui.matRows=null;}
     ri.items.forEach(function(x){S.scbs.push(x);});
-    if(ui.imp.replace){var ds=Object.keys(ri.days).sort();if(ds.length)S.job.date=ds[0];}
+    if(ui.imp.replace){var ds=Object.keys(ri.days).sort();if(ds.length)S.job.date=ds[0];S.job.ptw='';S.job.camera='';S.job.sup='';S.job.techs=['','',''];S.job.askD='';}
     ui.imp.text='';ui.imp.replace=null;ui.day='';save();show('main',true);chrome();toast(ri.items.length+' locations imported');return;}
   if(d.day!==undefined){ui.day=d.day;renderRail();return;}
   if(d.open!==undefined){S.sel=+d.open;save();show('scb',true);return;}
