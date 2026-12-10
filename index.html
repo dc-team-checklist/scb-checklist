@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0b4f9c">
 <link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes">
-<meta name="app-version" content="92">
+<meta name="app-version" content="95">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -582,7 +582,7 @@ var PLAN=[[143,1,1,10],[143,2,1,10],[143,3,2,10],[143,3,9,12],[143,4,2,10],[143,
 var MAXSTR=16;
 
 /* ---------- state ---------- */
-var APP_VER=92;
+var APP_VER=95;
 var LS='scb-pm-field-v1', TH='scb-pm-theme';
 function blank(n){var a=[];for(var i=0;i<n;i++)a.push('');return a;}
 function newScb(b,i,s,r,n,d){return {block:String(b),inv:String(i),scb:String(s),row:String(r||'232'),strings:n,planned:d||'2026-05-08',comm:'',remNo:'',loto:false,start:'',end:'',irBefore:'',irAfter:'',replaced:'',obs:'',remarks:'',checks:{},notes:{},mtime:'',voc:blank(MAXSTR),imp:blank(MAXSTR),vocT:'',impT:''};}
@@ -1132,6 +1132,7 @@ function finishHtml(){
   var w=0,n=0;S.scbs.forEach(function(s){if(stat(s).state==='new')n++;else w++;});
   var h='<section class="card"><h2>Finish the day</h2><p class="hint" style="margin:-6px 0 12px">When the day\'s work is done, copy the summary from Export first. Then tap Finish day. The '+w+' SCB'+(w===1?'':'s')+' you worked on will be saved under Past days. The '+n+' not started will stay in the list for the next day. Then paste the next set of SCBs below.</p>'+
     '<div class="navrow" style="justify-content:flex-start"><button type="button" class="btn" data-go="exp">Open Export</button><button type="button" class="btn pri" data-finish="1"'+(w?'':' disabled')+'>Finish day</button></div>';
+  if(!S.archive.length)h+='<h3 style="margin:20px 0 8px">Past days</h3><p class="hint" style="margin:0">No saved days yet. A day appears here when you tap Finish day, or automatically just before Clear entries, Clear list or Replace import erases it.</p>';
   if(S.archive.length){
     h+='<h3 style="margin:20px 0 8px">Past days</h3><div class="pastlist">';
     S.archive.slice().reverse().forEach(function(a){
@@ -1239,6 +1240,7 @@ function renderJob(){
    '<p class="genprev" id="imp-prev">'+impPreviewHtml()+'</p>'+
    '<div class="navrow"><button type="button" class="btn pri" data-impgo="1">Import to Main sheet</button></div></section>';
   h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations. Before anything is erased, the app keeps a copy of the day under Past days (Finish the day card), so you can still export it.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
+  h+=finishHtml();
   h+=alertCard();
   if(!ui.unlocked){h+=lockHtml()+'</div>';setPane(h);return;}
   h+='<div class="lockbar"><span class="hint">PM plan is unlocked.</span><button type="button" class="btn" data-lock="1">Lock now</button></div>';
