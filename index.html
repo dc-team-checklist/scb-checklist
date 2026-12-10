@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0b4f9c">
 <link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes">
-<meta name="app-version" content="89">
+<meta name="app-version" content="92">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -582,7 +582,7 @@ var PLAN=[[143,1,1,10],[143,2,1,10],[143,3,2,10],[143,3,9,12],[143,4,2,10],[143,
 var MAXSTR=16;
 
 /* ---------- state ---------- */
-var APP_VER=89;
+var APP_VER=92;
 var LS='scb-pm-field-v1', TH='scb-pm-theme';
 function blank(n){var a=[];for(var i=0;i<n;i++)a.push('');return a;}
 function newScb(b,i,s,r,n,d){return {block:String(b),inv:String(i),scb:String(s),row:String(r||'232'),strings:n,planned:d||'2026-05-08',comm:'',remNo:'',loto:false,start:'',end:'',irBefore:'',irAfter:'',replaced:'',obs:'',remarks:'',checks:{},notes:{},mtime:'',voc:blank(MAXSTR),imp:blank(MAXSTR),vocT:'',impT:''};}
@@ -746,7 +746,17 @@ function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 function median(a){var b=a.slice().sort(function(x,y){return x-y;}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
 function equip(s){return 'BLK_'+s.block+'_INV_'+s.inv+'_SCB_'+s.scb;}
 function cur(){return S.scbs[S.sel]||S.scbs[0];}
-function errBar(t,sub){var el=document.getElementById('errbar');if(!el){el=document.createElement('div');el.id='errbar';el.className='errbar';el.setAttribute('role','alert');document.body.appendChild(el);}
+var ALK='scb-alert-off';
+function alertOn(){try{return localStorage.getItem(ALK)!=='1';}catch(e){return true;}}
+var _ac=null;
+function alertErr(){
+  if(!alertOn())return;
+  try{if(navigator.vibrate)navigator.vibrate([140,70,140]);}catch(e){}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!_ac)_ac=new AC();if(_ac.state==='suspended')_ac.resume();
+    [0,0.2].forEach(function(d){var o=_ac.createOscillator(),g=_ac.createGain(),t=_ac.currentTime+d;o.type='square';o.frequency.value=740;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);o.connect(g);g.connect(_ac.destination);o.start(t);o.stop(t+0.16);});}catch(e){}
+}
+function alertCard(){return '<section class="card"><h2>Error alerts</h2><p class="hint" style="margin:-6px 0 12px">A short vibration and beep when a red error appears. This setting is only for this tablet.</p><div class="navrow"><button type="button" class="btn '+(alertOn()?'pri':'')+'" data-alert="toggle">'+(alertOn()?'Vibrate and beep: On':'Vibrate and beep: Off')+'</button><button type="button" class="btn" data-alert="test">Test</button></div></section>';}
+function errBar(t,sub){alertErr();var el=document.getElementById('errbar');if(!el){el=document.createElement('div');el.id='errbar';el.className='errbar';el.setAttribute('role','alert');document.body.appendChild(el);}
   el.innerHTML='<span class="ic">!</span><span></span>';var sp=el.lastChild;sp.textContent=t;if(sub){var sm=document.createElement('small');sm.textContent=sub;sp.appendChild(sm);}
   void el.offsetWidth;el.classList.add('show');clearTimeout(errBar.t);errBar.t=setTimeout(function(){el.classList.remove('show');},3000);}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show');},1800);}
@@ -1104,6 +1114,19 @@ function finishDay(){
   ui.day='';ui.imp.replace=null;
   return true;
 }
+/* Safety copy: before anything is erased, keep what was worked on under Past days. */
+function safetyArchive(){
+  try{
+    var worked=S.scbs.filter(function(x){return stat(x).state!=='new';});
+    var anyMat=Object.keys(S.mats||{}).some(function(k){return (S.mats[k]||0)>0;});
+    if(!worked.length&&!anyMat)return false;
+    if(!S.archive)S.archive=[];
+    S.archive.push({id:Date.now(),date:S.job.date,ptw:S.job.ptw,job:JSON.parse(JSON.stringify(S.job)),scbs:JSON.parse(JSON.stringify(worked)),mats:JSON.parse(JSON.stringify(S.mats)),auto:1});
+    var au=S.archive.filter(function(a){return a.auto;});
+    while(au.length>10){var old=au.shift();S.archive=S.archive.filter(function(a){return a!==old;});}
+    return true;
+  }catch(e){return false;}
+}
 function archSummary(a){var d=0;a.scbs.forEach(function(s){if(stat(s).state==='done')d++;});return d+' of '+a.scbs.length+' done';}
 function finishHtml(){
   var w=0,n=0;S.scbs.forEach(function(s){if(stat(s).state==='new')n++;else w++;});
@@ -1112,7 +1135,7 @@ function finishHtml(){
   if(S.archive.length){
     h+='<h3 style="margin:20px 0 8px">Past days</h3><div class="pastlist">';
     S.archive.slice().reverse().forEach(function(a){
-      h+='<div class="past"><div><b class="mono">'+fmtDate(a.date)+'</b>'+(a.ptw?' · PTW '+esc(a.ptw):'')+'<div class="sub">'+archSummary(a)+'</div></div>'+
+      h+='<div class="past"><div><b class="mono">'+fmtDate(a.date)+'</b>'+(a.ptw?' · PTW '+esc(a.ptw):'')+'<div class="sub">'+archSummary(a)+(a.auto?' · saved automatically before clearing':'')+'</div></div>'+
         '<div class="pbtns"><button type="button" class="btn sm" data-aex="'+a.id+'">Export</button><button type="button" class="btn sm" data-are="'+a.id+'">Reopen</button><button type="button" class="btn sm danger" data-adel="'+a.id+'">Delete</button></div></div>';
     });
     h+='</div>';
@@ -1215,7 +1238,8 @@ function renderJob(){
    '<label class="chkl"><input type="checkbox" data-imprep="1"'+(ui.imp.replace?' checked':'')+'> Replace the current list (also clears entries, material counts, PTW no., camera no., supervisor and technician names)</label>'+
    '<p class="genprev" id="imp-prev">'+impPreviewHtml()+'</p>'+
    '<div class="navrow"><button type="button" class="btn pri" data-impgo="1">Import to Main sheet</button></div></section>';
-  h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
+  h+='<section class="card"><h2>New day</h2><p class="hint" style="margin:-6px 0 12px">For the next day, copy the summary from Export, then paste the new list in the box above with Replace the current list ticked. Clear entries keeps the SCB list and wipes every reading, check, remark and material count. Clear list removes all locations. Before anything is erased, the app keeps a copy of the day under Past days (Finish the day card), so you can still export it.</p><div class="navrow"><button type="button" class="btn danger" data-clearentries="1">Clear entries</button><button type="button" class="btn danger" data-clearlist="1">Clear list</button></div></section>';
+  h+=alertCard();
   if(!ui.unlocked){h+=lockHtml()+'</div>';setPane(h);return;}
   h+='<div class="lockbar"><span class="hint">PM plan is unlocked.</span><button type="button" class="btn" data-lock="1">Lock now</button></div>';
   h+=namesHtml();
@@ -1660,7 +1684,7 @@ function renderExport(){
   ui.exp='summary';var src=expSrc();
   var h='<div class="wrap"><section class="card"><h2>Export</h2><p class="hint" style="margin:-6px 0 12px">Preview of the main sheet. Use Copy to paste it into Excel.</p>'+
    ''+
-   (S.archive.length?'<div class="filters"><button type="button" class="fchip" data-expday="cur" aria-pressed="'+(ui.expDay==='cur')+'">Current list</button>'+S.archive.map(function(a){return '<button type="button" class="fchip" data-expday="'+a.id+'" aria-pressed="'+(String(ui.expDay)===String(a.id))+'">'+fmtDate(a.date)+'</button>';}).join('')+'</div>':'')+
+   (S.archive.length?'<div class="filters"><button type="button" class="fchip" data-expday="cur" aria-pressed="'+(ui.expDay==='cur')+'">Current list</button>'+S.archive.map(function(a){return '<button type="button" class="fchip" data-expday="'+a.id+'" aria-pressed="'+(String(ui.expDay)===String(a.id))+'">'+fmtDate(a.date)+(a.auto?' (saved copy)':'')+'</button>';}).join('')+'</div>':'')+
    expTable(dataset(ui.exp,src))+'<textarea id="out" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'+esc(dataset(ui.exp,src))+'</textarea>'+
    '<div class="navrow" style="margin-top:12px"><button type="button" class="btn pri" data-xlsx="1">Download Excel file (.xlsx)</button><button type="button" class="btn pri" data-pdf="1">Download main sheet PDF</button><button type="button" class="btn pri" data-matx="1">Download material usage Excel</button><button type="button" class="btn" data-copy="1">Copy table to clipboard</button><button type="button" class="btn" data-copyir="1">Copy IR images only</button></div>'+
    '<p class="hint">The material usage file lists every replaced item per string (block, inverter, SCB, string, N/P, quantity), with a summary sheet of totals. </p><p class="hint">The Excel file is one workbook for the selected date. It has the Main sheet and one checklist sheet for each SCB, laid out like your standard form. </p><p class="hint" id="dlstat" style="margin-top:8px">Status: Excel library '+(window.ExcelJS?'loaded':'NOT loaded')+' · File saving '+(ui.dl?'available':'NOT available in this view')+(navigator.canShare?' · Share sheet supported':' · Share sheet not supported')+'</p></section></div>';
@@ -1977,6 +2001,7 @@ function ebHtml(l){
 }
 function ebUpd(){
   var l=ebList(),b=$('eb'),g=$('ebadge');
+  if(ui.ebN!=null&&l.length>ui.ebN&&ui.view==='main')alertErr();ui.ebN=l.length;
   if(b){b.hidden=!l.length;var hh=ebHtml(l);if(b.dataset.h!==hh){b.dataset.h=hh;b.innerHTML=hh;}}
   if(g){var show=l.length&&ui.view!=='main';g.hidden=!show;if(show)g.textContent='⚠ '+l.length+(l.length>1?' errors':' error');}
 }
@@ -1986,9 +2011,16 @@ function edSync(){
   ui.edRow=n;try{if(ui.view==='main')markDups();ebUpd();}catch(e){}
 }
 document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('[data-ebmore]')){ui.ebAll=!ui.ebAll;ebUpd();e.preventDefault();}});
+document.addEventListener('pointerdown',function(e){
+  if(ui.view!=='main'||ui.edRow==null)return;var t=e.target;
+  if(t.closest&&(t.closest('tr[id^="mr-"]')||t.closest('input,textarea,select')))return;
+  var a=document.activeElement;if(a&&a.blur&&a.closest&&a.closest('tr[id^="mr-"]'))a.blur();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&ui.view==='main'&&e.target.dataset&&(e.target.dataset.jf==='irBefore'||e.target.dataset.jf==='irAfter')){e.preventDefault();e.target.blur();}});
 document.addEventListener('focusin',function(){edSync();});
 document.addEventListener('focusout',function(){setTimeout(edSync,60);});
 document.addEventListener('click',function(e){
+  var al=e.target.closest&&e.target.closest('[data-alert]');if(al){if(al.dataset.alert==='toggle'){try{localStorage.setItem(ALK,alertOn()?'1':'0');}catch(x){}renderJob();}else{errBar('This is how an error looks');}return;}
   var g=e.target.closest&&e.target.closest('[data-ebgo]');
   if(g){var r=document.querySelector('#mr-'+g.dataset.ebgo);if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('ebhl');void r.offsetWidth;r.classList.add('ebhl');}return;}
   if(e.target.id==='ebadge'){show('main',true);setTimeout(function(){var b=$('eb');if(b)b.scrollIntoView({block:'start'});},60);}
@@ -2221,7 +2253,7 @@ pane.addEventListener('click',function(e){
       S.job.date=a0.date;if(a0.ptw)S.job.ptw=a0.ptw;S.archive.splice(ix,1);save();toast('Day reopened');show('main',true);chrome();}return;}
   if(d.adel){var ak='ad'+d.adel;if(ui.armed===ak){S.archive=S.archive.filter(function(a){return String(a.id)!==d.adel;});ui.armed=null;save();renderJob();}else{ui.armed=ak;b.textContent='Tap again';b.classList.add('armed');setTimeout(function(){if(ui.armed===ak){ui.armed=null;if(b.isConnected){b.textContent='Delete';b.classList.remove('armed');}}},3000);}return;}
   if(d.impgo){var ri=parseImport(ui.imp.text,ui.imp.replace);if(!ri.items.length){toast('No SCB lines found');return;}
-    if(ui.imp.replace){S.scbs=[];S.sel=0;var m0={};MATERIALS.forEach(function(x){m0[x]=0;});S.mats=m0;ui.matRows=null;}
+    if(ui.imp.replace){safetyArchive();S.scbs=[];S.sel=0;var m0={};MATERIALS.forEach(function(x){m0[x]=0;});S.mats=m0;ui.matRows=null;}
     ri.items.forEach(function(x){S.scbs.push(x);});
     if(ui.imp.replace){var ds=Object.keys(ri.days).sort();if(ds.length)S.job.date=ds[0];S.job.ptw='';S.job.camera='';S.job.sup='';S.job.techs=['','',''];S.job.askD='';}
     ui.imp.text='';ui.imp.replace=null;ui.day='';save();show('main',true);chrome();toast(ri.items.length+' locations imported');return;}
@@ -2231,7 +2263,7 @@ pane.addEventListener('click',function(e){
     r.items.forEach(function(x){S.scbs.push(x);});save();ui.gen.inv='';ui.gen.scb='';renderJob();chrome();toast(r.items.length+' location'+(r.items.length>1?'s':'')+' created');return;}
   if(d.sort){var selS=cur();S.scbs.sort(function(a,b){return String(a.block).localeCompare(String(b.block),undefined,{numeric:true})||(+a.inv-+b.inv)||(+a.scb-+b.scb);});S.sel=Math.max(0,S.scbs.indexOf(selS));save();renderJob();chrome();return;}
   if(d.clearentries||d.clearlist){var key=d.clearentries?'ce':'cl',lbl=d.clearentries?'Clear entries':'Clear list';
-    if(ui.armed===key){var oldS=S,old=S.scbs;S=fresh();S.job=oldS.job;S.archive=oldS.archive;S.names=oldS.names;S.pin=oldS.pin;
+    if(ui.armed===key){safetyArchive();var oldS=S,old=S.scbs;S=fresh();S.job=oldS.job;S.archive=oldS.archive;S.names=oldS.names;S.pin=oldS.pin;
       if(key==='ce'){S.scbs=old.map(function(o){return newScb(o.block,o.inv,o.scb,o.row,o.strings,o.planned);});}else{S.scbs=[];}
       S.sel=0;ui.armed=null;save();show(key==='cl'?'job':'main',true);chrome();toast(key==='ce'?'Entries cleared':'List cleared');}
     else{ui.armed=key;b.textContent='Tap again to confirm';b.classList.add('armed');setTimeout(function(){if(ui.armed===key){ui.armed=null;if(b.isConnected){b.textContent=lbl;b.classList.remove('armed');}}},4000);}return;}
